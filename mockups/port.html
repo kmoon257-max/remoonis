@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>항구 화면 시안</title>
+<style>
+/* 항구 화면 시안 4가지 — 640×360(16:9) 모눈을 창에 맞춰 정수배로 키운다. 게임 코드와는 따로 */
+@font-face{font-family:G;src:url(../build/Galmuri11.woff2) format('woff2')}
+:root{--oak:#352622;--pdark:#2e2321;--edge:#b59c72;--gold:#ffe392;--ink:#fff2cf;--teal:#a3e0d0;--dim:#c9b796;--paper:#eadcbd;--pink:#3a2a1e}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#101112;color:var(--ink);font:12px/1.5 G,monospace;overflow:hidden;-webkit-font-smoothing:none}
+#bar{position:fixed;left:0;right:0;top:0;height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#1b1716;border-bottom:1px solid #3a302a;font-size:16px;z-index:2}
+#bar button{font:inherit;color:var(--ink);background:#3b2c24;border:1px solid #8a7452;padding:4px 12px;cursor:pointer}
+#bar button.on{background:#7a6040;border-color:var(--gold);color:#fff3c0}
+#bar span{color:var(--dim);margin-left:auto;font-size:14px}
+#stage{position:fixed;inset:40px 0 0 0;display:flex;align-items:center;justify-content:center}
+.scr{width:640px;height:360px;position:relative;background:#17191a;transform-origin:center;display:none;overflow:hidden;image-rendering:pixelated}
+.scr.on{display:block}
+.pix{image-rendering:pixelated;object-fit:cover;display:block}
+.top,.bot{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 6px;white-space:nowrap}
+.top{top:0;height:18px;background:linear-gradient(#593b2c,#342625);border-bottom:2px solid var(--edge)}
+.top b{color:var(--gold);font-weight:normal}.top .w{color:var(--teal)}
+.bot{bottom:0;height:22px;background:linear-gradient(#483327,#302724);border-top:2px solid var(--edge);justify-content:flex-end;gap:4px}
+.bot .cap{margin-right:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-block;background:#51392d;border:1px solid #af9873;color:#ffedc4;padding:0 6px;height:16px;line-height:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#796041}.btn.go{border-color:#e4bb70;color:#ffe195}
+.pan{position:absolute;border:3px double var(--edge);background:linear-gradient(115deg,#493127,#382925);box-shadow:inset 0 0 0 1px #1a2221;padding:4px 6px;overflow:hidden}
+.h{color:var(--gold);border-bottom:1px solid #7d6648;margin:0 0 3px;padding-bottom:1px;display:flex;justify-content:space-between}
+.h small{color:var(--dim);font-size:12px}
+.row{display:block;padding:1px 3px;margin:0 0 2px;background:var(--pdark);border:1px solid #6f5c42;cursor:pointer;line-height:1.35}
+.row:hover{border-color:var(--gold);background:#4a3a2a}
+.row .s{display:block;color:var(--dim)}
+.tag{color:#ff9a7a}.ok{color:#9fe27f}.tl{color:var(--teal)}.gd{color:var(--gold)}.dm{color:var(--dim)}
+.frame{position:absolute;border:3px double var(--edge);background:#143132;box-shadow:2px 2px 0 #000a}
+.frame img{width:100%;height:100%}
+.who{color:var(--teal)}
+/* 장부(B) */
+.book{position:absolute;left:6px;right:6px;top:22px;bottom:26px;background:var(--paper);border:2px solid #6b4f33;box-shadow:inset 0 0 0 3px #d7c49e,3px 3px 0 #000b;color:var(--pink)}
+.book:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#b59c72;box-shadow:-3px 0 0 #d8c7a4,3px 0 0 #d8c7a4}
+.book h2{font:24px/1.2 G,monospace;color:#5a2e1a;font-weight:normal}
+.book .sub{color:#7a5a3a}
+.lead{display:flex;gap:4px;cursor:pointer;padding:0 2px}.lead:hover{background:#d9c7a0}
+.lead i{flex:1;border-bottom:1px dotted #9a7f5a;transform:translateY(-4px)}
+.lead .r{color:#7a5a3a}.book .tag{color:#a8401e}.book .ok{color:#3c6e2a}
+.bk{color:#5a2e1a;border-bottom:1px solid #b59c72;margin:6px 0 3px}
+/* 편지(D) */
+.letter{position:absolute;top:22px;height:40px;background:var(--paper);color:var(--pink);border:1px solid #6b4f33;box-shadow:2px 2px 0 #000a;padding:2px 6px 2px 22px;line-height:1.4;cursor:pointer}
+.letter:before{content:'';position:absolute;left:6px;top:13px;width:10px;height:10px;border-radius:50%;background:#a3261a;box-shadow:inset -2px -2px 0 #6e140c}
+.letter .dt{color:#7a5a3a}
+.sign{position:absolute;height:26px;background:linear-gradient(#5e4330,#3c2b22);border:2px solid #b59c72;color:#ffe7a3;text-align:center;line-height:22px;cursor:pointer;box-shadow:2px 2px 0 #000a}
+.sign:hover{background:#7a5a3a}
+.note{position:fixed;left:12px;bottom:10px;color:#8a7a62;font-size:14px;max-width:70vw}
+</style>
+</head>
+<body>
+<div id="bar"><button data-v="a" class="on">가. 물길·부두·거리</button><button data-v="b">나. 펼친 장부</button><button data-v="c">다. 큰 그림</button><button data-v="d">라. 편지가 닿는 날</button><span id="sc"></span></div>
+<!-- 시안: 버튼은 동작하지 않음. 그림은 기존 그림을 잘라 쓴 것 -->
+<div id="stage">
+
+<!-- 가. 물길 · 부두 · 거리 (추천 합친 안) -->
+<div class="scr on" id="a">
+  <div class="top">1422년 4월 3일 <span class="w">북서풍</span><span>솔도 <b>2,500</b></span><span>식량 <b>38</b></span><span>물 <b>40</b></span><span>선원 <b>12</b></span><span>사기 <b>80</b></span><span>짐 <b>300/500</b></span></div>
+  <div style="position:absolute;left:176px;top:20px;width:288px;height:28px">
+    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:24px;line-height:1.1;color:#ffe7a3">리보르노</span><span class="dm">토스카나 앞바다 · 정박 중</span></div>
+  </div>
+  <div class="frame" style="left:173px;top:50px;width:294px;height:198px"><img class="pix" src="../pics/00.webp" alt="리보르노 부두" style="object-position:50% 62%"></div>
+  <div class="pan" style="left:4px;top:20px;width:166px;height:314px">
+    <div class="h">물길 <small>부두의 배들</small></div>
+    <div class="row"><span class="gd">종달새호</span> <span class="dm">· 내 배</span><span class="s">바르카 · 정박 중</span></div>
+    <div class="row">피렌체행 강배<span class="s">내일 떠남 · 자리 2상자</span><span class="s tag">돛이 찢어져 있다</span></div>
+    <div class="row">제노바행 코그<span class="s">사흘 뒤 · 빈 자리 없음</span></div>
+    <div class="row">나폴리에서 온 갤리<span class="s">짐을 부리는 중</span></div>
+    <div class="h" style="margin-top:6px">갈 수 있는 길</div>
+    <div class="row">강배로 피렌체 <span class="dm">4일</span></div>
+  </div>
+  <div class="pan" style="left:470px;top:20px;width:166px;height:314px">
+    <div class="h">거리 <small>시설</small></div>
+    <div class="row">교역소<span class="s ok">소금 값이 올랐다</span></div>
+    <div class="row">환전상</div>
+    <div class="row">주점<span class="s">선원 셋이 일을 찾는다</span></div>
+    <div class="row">조선소</div>
+    <div class="row">선착장 <span class="dm">보급·수리</span></div>
+    <div class="row">상인 조합<span class="s">의뢰 2건</span></div>
+    <div class="h" style="margin-top:6px">편지 <small class="tl">2통 도착</small></div>
+  </div>
+  <div class="pan" style="left:173px;top:252px;width:294px;height:82px;display:flex;gap:6px;padding:4px">
+    <img class="pix" src="../pics/14.webp" alt="" style="width:70px;height:70px;border:2px solid var(--edge);flex:none">
+    <div><div class="who">하역인 마테오</div><div>포르토 피사노에 잘 왔소. 저 강배 선장, 돛 때문에 속이 타는 눈치요.</div></div>
+  </div>
+  <div class="bot"><span class="cap">1421년 피렌체가 제노바에게서 사들인 항구. 아르노강을 따라 피사와 피렌체로 짐이 오간다.</span><span class="btn">해도</span><span class="btn">일지</span><span class="btn">선장실</span><span class="btn go">출항</span><span class="btn">메뉴</span></div>
+</div>
+
+<!-- 나. 펼친 장부 -->
+<div class="scr" id="b">
+  <div class="top">1422년 4월 3일 <span class="w">북서풍</span><span>솔도 <b>2,500</b></span><span>식량 <b>38</b></span><span>물 <b>40</b></span><span>선원 <b>12</b></span><span>사기 <b>80</b></span><span>짐 <b>300/500</b></span></div>
+  <div class="book">
+    <div style="position:absolute;left:12px;top:6px;width:296px">
+      <h2>리보르노</h2><div class="sub">토스카나 앞바다 · 1422년 4월 3일에 닿음</div>
+      <div class="frame" style="position:relative;margin-top:4px;width:296px;height:198px;border-color:#6b4f33"><img class="pix" src="../pics/00.webp" alt="리보르노 부두" style="object-position:50% 62%"></div>
+      <div style="display:flex;gap:6px;margin-top:5px;align-items:flex-start">
+        <img class="pix" src="../pics/14.webp" alt="" style="width:44px;height:44px;border:1px solid #6b4f33;flex:none">
+        <div><span style="color:#5a2e1a">마테오</span> — 포르토 피사노에 잘 왔소. 저 강배 선장, 돛 때문에 속이 타는 눈치요.</div>
+      </div>
+    </div>
+    <div style="position:absolute;left:324px;top:8px;right:12px">
+      <div class="bk">거리</div>
+      <div class="lead">교역소<i></i><span class="r ok">소금 값 오름</span></div>
+      <div class="lead">환전상<i></i><span class="r">솔도 통용</span></div>
+      <div class="lead">주점<i></i><span class="r">선원 셋</span></div>
+      <div class="lead">조선소<i></i><span class="r">바르카·코그</span></div>
+      <div class="lead">선착장<i></i><span class="r">보급·수리</span></div>
+      <div class="lead">상인 조합<i></i><span class="r">의뢰 2건</span></div>
+      <div class="bk">부두</div>
+      <div class="lead">종달새호 (내 배)<i></i><span class="r">정박 중</span></div>
+      <div class="lead">피렌체행 강배<i></i><span class="r tag">돛 찢어짐 · 내일</span></div>
+      <div class="lead">제노바행 코그<i></i><span class="r">사흘 뒤 · 자리 없음</span></div>
+      <div class="lead">강배로 피렌체<i></i><span class="r">4일</span></div>
+      <div class="bk">편지</div>
+      <div class="lead">제노바에서 온 편지<i></i><span class="r">3월 20일 씀</span></div>
+    </div>
+  </div>
+  <div class="bot"><span class="cap">펼친 장부: 왼쪽 면은 도시, 오른쪽 면은 할 일</span><span class="btn">해도</span><span class="btn">일지</span><span class="btn">선장실</span><span class="btn go">출항</span><span class="btn">메뉴</span></div>
+</div>
+
+<!-- 다. 큰 그림 -->
+<div class="scr" id="c">
+  <div class="top">1422년 4월 3일 <span class="w">북서풍</span><span>솔도 <b>2,500</b></span><span>식량 <b>38</b></span><span>물 <b>40</b></span><span>선원 <b>12</b></span><span>사기 <b>80</b></span><span>짐 <b>300/500</b></span></div>
+  <div class="frame" style="left:4px;top:22px;width:390px;height:258px"><img class="pix" src="../pics/00.webp" alt="리보르노 부두" style="object-position:50% 60%"></div>
+  <div class="pan" style="left:4px;top:282px;width:390px;height:54px;display:flex;gap:6px;padding:3px 5px">
+    <img class="pix" src="../pics/14.webp" alt="" style="width:42px;height:42px;border:2px solid var(--edge);flex:none">
+    <div><span class="who">하역인 마테오</span> <span class="dm">· 리보르노</span><div>저 강배 선장, 돛 때문에 속이 타는 눈치요.</div></div>
+  </div>
+  <div class="pan" style="left:398px;top:22px;width:238px;height:314px">
+    <div style="font-size:24px;line-height:1.2;color:#ffe7a3">리보르노</div>
+    <div class="dm" style="margin-bottom:4px">토스카나 앞바다 · 정박 중</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+      <div><div class="h">거리</div>
+        <div class="row">교역소</div><div class="row">환전상</div><div class="row">주점</div><div class="row">조선소</div><div class="row">선착장</div><div class="row">상인 조합</div></div>
+      <div><div class="h">물길</div>
+        <div class="row">종달새호<span class="s">내 배</span></div><div class="row">피렌체행 강배<span class="s tag">돛 찢어짐</span></div><div class="row">제노바행 코그<span class="s">자리 없음</span></div><div class="row">피렌체 <span class="dm">4일</span></div></div>
+    </div>
+    <div class="h" style="margin-top:6px">소식 <small class="tl">편지 2통</small></div>
+    <div class="dm">제노바 흉년, 밀값이 오른다 (3월 20일 일 · 오늘 들음)</div>
+  </div>
+  <div class="bot"><span class="cap">큰 그림: 그림을 가장 크게, 할 일은 오른쪽에 모음</span><span class="btn">해도</span><span class="btn">일지</span><span class="btn">선장실</span><span class="btn go">출항</span><span class="btn">메뉴</span></div>
+</div>
+
+<!-- 라. 편지가 닿는 날 -->
+<div class="scr" id="d">
+  <div class="top">1422년 4월 3일 <span class="w">북서풍</span><span>솔도 <b>2,500</b></span><span>식량 <b>38</b></span><span>물 <b>40</b></span><span>선원 <b>12</b></span><span>사기 <b>80</b></span><span>짐 <b>300/500</b></span></div>
+  <div class="letter" style="left:6px;width:308px"><span class="dt">3월 20일 제노바 · 오늘 들음</span><br>제노바에 흉년, 밀값이 오른다</div>
+  <div class="letter" style="left:324px;width:310px"><span class="dt">3월 28일 피렌체 · 오늘 들음</span><br>공화국의 첫 갤리선이 출항 준비 중</div>
+  <div style="position:absolute;left:6px;top:66px;width:180px">
+    <div style="font-size:24px;line-height:1.2;color:#ffe7a3">리보르노</div>
+    <div class="dm">토스카나 앞바다 · 정박 중</div>
+  </div>
+  <div class="pan" style="left:4px;top:106px;width:170px;height:158px">
+    <div class="h">부두의 배들</div>
+    <div class="row">피렌체행 강배<span class="s tag">돛 찢어짐 · 내일</span></div>
+    <div class="row">제노바행 코그<span class="s">사흘 뒤 · 자리 없음</span></div>
+    <div class="row"><span class="gd">종달새호</span><span class="s">내 배 · 정박 중</span></div>
+  </div>
+  <div class="frame" style="left:178px;top:66px;width:294px;height:198px"><img class="pix" src="../pics/00.webp" alt="리보르노 부두" style="object-position:50% 62%"></div>
+  <div class="pan" style="left:476px;top:66px;width:160px;height:198px">
+    <img class="pix" src="../pics/14.webp" alt="" style="width:80px;height:80px;border:2px solid var(--edge);margin:0 auto 4px">
+    <div class="who">하역인 마테오</div><div>저 강배 선장, 돛 때문에 속이 타는 눈치요.</div>
+  </div>
+  <div class="sign" style="left:6px;top:270px;width:98px">교역소</div>
+  <div class="sign" style="left:110px;top:270px;width:98px">환전상</div>
+  <div class="sign" style="left:214px;top:270px;width:98px">주점</div>
+  <div class="sign" style="left:318px;top:270px;width:98px">조선소</div>
+  <div class="sign" style="left:422px;top:270px;width:98px">선착장</div>
+  <div class="sign" style="left:526px;top:270px;width:108px">상인 조합</div>
+  <div class="sign" style="left:6px;top:302px;width:200px;height:28px;font-size:12px">강배로 피렌체 (4일)</div>
+  <div class="bot"><span class="cap">편지가 닿는 날: 먼저 와 있던 소식부터 보인다</span><span class="btn">해도</span><span class="btn">일지</span><span class="btn">선장실</span><span class="btn go">출항</span><span class="btn">메뉴</span></div>
+</div>
+
+</div>
+<script>
+{
+const scrs=[...document.querySelectorAll('.scr')],btns=[...document.querySelectorAll('#bar button')];
+function fit(){const w=innerWidth,h=innerHeight-40;let k=Math.min(w/640,h/360);const ki=Math.floor(k);if(ki>=1)k=ki;
+  for(const s of scrs)s.style.transform='scale('+k+')';document.getElementById('sc').textContent='시안 · 버튼은 동작하지 않음 · 숫자키 1~4로 바꾸기 · 640×360 → '+Math.round(640*k)+'×'+Math.round(360*k)+' ('+(Math.round(k*100)/100)+'배)'}
+function show(v){for(const s of scrs)s.classList.toggle('on',s.id===v);for(const b of btns)b.classList.toggle('on',b.dataset.v===v);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+for(const b of btns)b.onclick=()=>show(b.dataset.v);
+addEventListener('keydown',e=>{const i='1234'.indexOf(e.key);if(i>=0)show('abcd'[i])});
+addEventListener('resize',fit);addEventListener('hashchange',()=>show(location.hash.slice(1).replace(/[^abcd]/g,'')||'a'));fit();show((location.hash||'#a').slice(1).replace(/[^abcd]/g,'')||'a');
+}
+</script>
+</body>
+</html>
