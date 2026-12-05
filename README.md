@@ -14,7 +14,7 @@
 | `pics/` | 도시·시설·인물 그림 22장 (webp) |
 | `src/` | 게임 원본 코드: `data.js` 자료, `art.js` 코드 그림, `game.js` 게임, `shell.html` 화면 틀 |
 | `build/` | 빌드 도구와 지도 자료, 글꼴 |
-| `docs/` | 설계 현황, 작업 일지(`docs/작업일지.md`), `docs/gpt/`는 GPT가 쓰는 아이디어·검토 문서 |
+| `docs/` | 로드맵(`docs/로드맵.md`), 설계 현황, 작업 일지(`docs/작업일지.md`), `docs/gpt/`는 GPT가 쓰는 아이디어·검토 문서 |
 | `mockups/` | 화면 시안 (`mockups/shots/`에 스크린샷) |
 | `incoming/` | 새로 들어온 그림 원본 (다듬기 전) |
 | `CLAUDE.md`, `AGENTS.md` | Claude와 GPT의 작업 규칙 |
